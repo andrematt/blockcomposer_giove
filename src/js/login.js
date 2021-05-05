@@ -20,15 +20,12 @@ export function removeUserFromLocal() {
 export function getUserName() {
   let user = window.localStorage.getItem('user');
   if (user) {
-    //if(user === "andrea.num56@gmail.com"){
-     // return ("pantale.cas@gmail.com");
-    //}
     return (user);
   }
 }
 
 /*
- * allow the click on the login button
+ * allow the click on the gauth login & logout buttons. No more in use
 */
 export function modifyUiLogin(userObj) {
   const el = document.getElementById("user-content");
@@ -40,29 +37,32 @@ export function modifyUiLogin(userObj) {
 }
 
 /**
- * 
+ * Reindirizza all'editor 
  */
 export function loadEditor() {
   onclick = "location.href='editor.html';"
 }
 
-
+/**
+ * Abilita o no i tasti login e logout a seconda se user sia loggato. Attualmente non usato  
+ * @returns 
+ */
 export function checkLogin() {
   let user = getUserName();
   if (user) {
-    document.getElementById("clickable-login").removeAttribute("disabled");
+    //document.getElementById("clickable-login").removeAttribute("disabled"); 
     //document.getElementById("clickable-logout").removeAttribute("disabled");
     return user;
   }
   else {
-    document.getElementById("clickable-login").setAttribute("disabled", "");
+    //document.getElementById("clickable-login").setAttribute("disabled", "");
     //document.getElementById("clickable-logout").setAttribute("disabled", "");
   }
 }
 
 
 /** 
- * 
+ * Login usando gauth API. Non più usato 
  */
 export async function login() {
   gapi.auth2.getAuthInstance().signIn().then(
@@ -90,7 +90,7 @@ export async function login() {
 
 
 /**
- * 
+ * Logout per gauth API. Non più usato
  */
 export function logout() {
   var auth2 = gapi.auth2.getAuthInstance();

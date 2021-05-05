@@ -28,7 +28,7 @@
             <!--
               <span><button class ="pure-button disabled" id="clickable-logout" disabled>Logout</button></span>
             -->
-              <span><button class ="pure-button disabled" id="clickable-login";>Go to editor</button></span>
+              <span><button class ="pure-button" id="clickable-login";>Go to editor</button></span>
                <!--
           </div>
             <a href ="editor.html" id="clickable-login" class="disabled">Go to editor</a>
@@ -64,12 +64,15 @@
     
     function loginWrapper(){
       let user = document.getElementById("userNameText").value;
-      Login.saveUserToLocal(user)
-      location.href='editor.html';
+      if(user){ // Se serve un sistema di login vero, sanificare l'input
+        Login.saveUserToLocal(user)
+        location.href='editor.html';
+      }
     }
 
     //check se utente è già loggato, es se fa refresh
-    let user = Login.checkLogin();
+    let user = Login.getUserName();
+    //Login.checkLogin(); // check per far abilitare / disabilitare i tasti login e logout. Attualmente non in uso.
     if (user){
       document.getElementById('userNameText').value = user;
     }

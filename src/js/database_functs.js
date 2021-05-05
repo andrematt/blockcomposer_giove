@@ -118,7 +118,7 @@ export async function saveRuleInDB() {
   let user_name =  getUserName();//window.localStorage.getItem('user');
   let rule_name = document.getElementById('rule_name').value;
   let timestamp = createTimestamp();
-  if (id && user_name && rule_name && rule_obj_str && pretty_dom_xml && first_trigger && timestamp && ruleTriggerStr && ruleActionStr) {
+  if (id && user_name && rule_name && rule_obj_str && pretty_dom_xml && first_trigger && timestamp && ruleTriggersStr && ruleActionsStr) {
 //let saveResult = await saveGraph(id, user_name, rule_graph_str, first_trigger, ruleTriggersRealNameStr, ruleActionsRealNameStr, timestamp_str).then();
 //saveGraphNew(rule_id, user_name, rule_name, timestamp_str, ruleGraphArr).then();
 saveBlocks(id, user_name, rule_name, rule_obj_str, pretty_dom_xml, first_trigger, timestamp, ruleTriggersStr, ruleActionsStr);
