@@ -1,0 +1,263 @@
+[{
+    "displayedName": "Appliances",
+    "realName": "ChangeApplianceState",
+    "description": "Change the state of appliances",
+    "configuration": "mutually-exlusive",
+    "attributes": [],
+    "type": "update",
+    "nodes": [{
+        "displayedName": "Home",
+        "realName": "Home",
+        "description": "Home Appliances",
+        "nodes": [],
+        "attributes": [{
+            "displayedName": "All Light",
+            "realName": "AllLight",
+            "description": "All Lights in the house",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/all/allLight",
+            "type": "invokeFunctions:changeApplianceState"
+        }, {
+            "displayedName": "All Window",
+            "realName": "AllWindow",
+            "description": "all window",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/all/window",
+            "type": "invokeFunctions:changeDoorState"
+        }, {
+            "displayedName": "Heating System",
+            "realName": "Heating",
+            "description": "Heating system",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/all/@heating",
+            "type": "invokeFunctions:changeApplianceState"
+        }, {
+            "displayedName": "Robot Vacuum Cleaner",
+            "realName": "RobotVacuumCleaner",
+            "description": "Robot Vacuum Cleaner",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/all/@robotVacuumCleaner",
+            "type": "invokeFunctions:changeApplianceState"
+        }]
+    }, {
+        "displayedName": "Kitchen",
+        "realName": "Kitchen",
+        "description": "Kitchen",
+        "nodes": [],
+        "attributes": [
+		{
+            "displayedName": "Color light Kitchen",
+            "realName": "Hue color light Kitchen",
+            "description": "Kitchen Light",
+            "xPath": "applianceState/Kitchen/lightColor",
+            "type": "update:lightColor"
+        },{
+            "displayedName": "Window",
+            "realName": "Window",
+            "description": "kitchen window",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/Kitchen/window",
+            "type": "invokeFunctions:changeDoorState"
+        }, {
+            "displayedName": "Coffee Machine",
+            "realName": "CoffeeMachine",
+            "description": "Coffee Machine",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/LivingRoom/@coffeeMachine",
+            "type": "invokeFunctions:changeApplianceState"
+        },  {
+            "displayedName": "Fridge",
+            "realName": "Fridge",
+            "description": "Fridge",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/LivingRoom/@fridge",
+            "type": "invokeFunctions:changeApplianceState"
+        },   {
+            "displayedName": "Microwave",
+            "realName": "Microwave",
+            "description": "Microwave",
+            "possibleValues": ["ON", "OFF"],
+            "xPath": "applianceState/LivingRoom/@microwave",
+            "type": "invokeFunctions:changeApplianceState"
+        }]
+    }, {
+        "displayedName": "Living Room",
+        "realName": "LivingRoom",
+        "description": "Living Room",
+        "nodes": [],
+        "attributes": [
+		{
+            "displayedName": "Color light Living Room",
+            "realName": "Hue color light Living Room",
+            "description": "Living Room Light",
+            "xPath": "applianceState/LivingRoom/lightColor",
+            "type": "update:lightColor"
+        },{
+            "displayedName": "Window",
+            "realName": "Window",
+            "description": "living room window",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/LivingRoom/window",
+            "type": "invokeFunctions:changeDoorState"
+        }]
+    }, {
+        "displayedName": "Entrance",
+        "realName": "Entrance",
+        "description": "Entrance",
+        "nodes": [],
+        "attributes": [
+		{
+            "displayedName": "Color light Entrance",
+            "realName": "Hue color light Entrance",
+            "description": "Entrance Light",
+            "xPath": "applianceState/Entrance/lightColor",
+            "type": "update:lightColor"
+        },{
+            "displayedName": "Door",
+            "realName": "Door",
+            "description": "door",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/Corridor/door",
+            "type": "invokeFunctions:changeDoorState"
+        }]
+    }, {
+        "displayedName": "Corridor",
+        "realName": "Corridor",
+        "description": "Corridor",
+        "nodes": [],
+        "attributes": [{
+            "displayedName": "Light Strip",
+            "realName": "Light Strip Corridor",
+            "description": "Light Strip Corridor",
+            "xPath": "applianceState/Corridor/lightColor",
+            "type": "update:lightColor"
+        }]
+    }, {
+        "displayedName": "Bedroom",
+        "realName": "Bedroom",
+        "description": "Bedroom",
+        "nodes": [],
+        "attributes": [{
+            "displayedName": "Color light Bedroom",
+            "realName": "Hue color light bedroom",
+            "description": "Bedroom Light",
+            "xPath": "applianceState/Bedroom/lightColor",
+            "type": "update:lightColor"
+        },{
+            "displayedName": "Window",
+            "realName": "Window",
+            "description": "bedroom window",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/Bedroom/window",
+            "type": "invokeFunctions:changeDoorState"
+        }]
+    }, {
+        "displayedName": "Bathroom",
+        "realName": "Bathroom",
+        "description": "Bathroom",
+        "nodes": [],
+        "attributes": [{
+            "displayedName": "Color light Bathroom",
+            "realName": "Hue color light bathroom",
+            "description": "Bathroom Light",
+            "xPath": "applianceState/Bathroom/lightColor",
+            "type": "update:lightColor"
+        },{
+            "displayedName": "Window",
+            "realName": "Window",
+            "description": "bathroom window",
+            "possibleValues": ["OPEN", "CLOSE"],
+            "xPath": "applianceState/bathroom/window",
+            "type": "invokeFunctions:changeDoorState"
+        }]
+    }]
+}, {
+    "displayedName": "Devices",
+    "realName": "Devices",
+    "description": "Change the state of devices",
+    "configuration": "mutually-exlusive",
+    "attributes": [{
+        "displayedName": "TV",
+        "realName": "TV",
+        "description": "TV",
+        "possibleValues": ["ON", "OFF"],
+        "xPath": "devices/tv/@state",
+        "type": "invokeFunctions:changeApplianceState"
+    }, {
+        "displayedName": "Smartphone",
+        "realName": "SmartphoneTV",
+        "description": "Smartphone",
+        "possibleValues": ["ON", "OFF"],
+        "xPath": "devices/Smartphone/@state",
+        "type": "invokeFunctions:changeApplianceState"
+    }, {
+        "displayedName": "PC",
+        "realName": "PC",
+        "description": "PC",
+        "possibleValues": ["ON", "OFF"],
+        "xPath": "devices/pc/@state",
+        "type": "invokeFunctions:changeApplianceState"
+    }, {
+        "displayedName": "Tablet",
+        "realName": "Tablet",
+        "description": "Tablet",
+        "possibleValues": ["ON", "OFF"],
+        "xPath": "devices/Tablet/@state",
+        "type": "invokeFunctions:changeApplianceState"
+    }, {
+        "displayedName": "Alexa",
+        "realName": "Alexa Services",
+        "description": "Alexa",
+        "possibleValues": ["News", "Weather", "Music"],
+        "xPath": "amazonAlexa/@routineName",            
+        "type": "invokeFunctions:startRoutine"			
+    }],
+    "type": "update",
+    "nodes": []
+},
+ {
+    "displayedName": "Alarms",
+    "realName": "Alarms2",
+    "description": "Generation of some alarms",
+    "configuration": "every-item",
+    "type": "function",
+    "nodes": [],
+    "attributes": [{
+        "displayedName": "Notification Mode",
+        "realName": "notificationMode",
+        "description": "Notification Mode",
+        "possibleValues": ["Siren", "Call the Police", "Call the Firefighter"],
+        "type": "custom:notificationMode"
+    }]
+}, {
+    "displayedName": "Reminders",
+    "realName": "Reminders",
+    "description": "Send reminders",
+    "configuration": "every-item",
+    "type": "function",
+    "nodes": [],
+    "attributes": [{
+        "displayedName": "Text",
+        "realName": "reminderText",
+        "description": "Reminder Text",
+        "type": "custom:string"
+    }, {
+        "displayedName": "Notification Mode",
+        "realName": "notificationMode",
+        "description": "Mode",
+        "possibleValues": ["SMS", "MAIL", "NOTIFICATION", "VOICE"],
+        "type": "custom:notificationMode"
+    }, {
+        "displayedName": "Repetition",
+        "realName": "Repetition",
+        "description": "How many times reminder should be sent",
+        "possibleValues": ["ONCE", "TWICE", "THREE_TIMES"],
+        "type": "custom:repetitionType"
+    }, {
+        "displayedName": "To",
+        "realName": "reminderRecipient",
+        "description": "Reminder recipient",
+        "type": "custom:string"
+    }]
+}
+]

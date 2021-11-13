@@ -72,6 +72,7 @@ if (checkInTriggerInfo(block)){
     if (childNotContainsAndOr(block)){
     document.getElementById("suggestor-and").removeAttribute("disabled"); 
     document.getElementById("suggestor-or").removeAttribute("disabled"); 
+    //disable sequential and parallel
     }
     else {
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
@@ -88,6 +89,7 @@ if (checkInTriggerInfo(block)){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+    //enable sequential and parallel
  }
  else if(block.type === "not_dynamic"){ //call again showcorrect... on the parent element
         if(block.parentBlock_){
@@ -142,21 +144,6 @@ if (checkInTriggerInfo(block)){
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
     }
 }
-/**
- * 
- * @param {*} event 
- */
- export function addedNegationToWorkspace(event) {
-    "use strict";
-    let workspace = getWorkspace();
-    if (event.type && event.type === 'create') {
-      let block = workspace.blockDB_[event.blockId];
-      if (block && block.type ==="not_dynamic") {
-          afterNotMessage();
-          //ruleSuggestorManager(block);
-      }
-    }
-  }
 
 
   /**
@@ -166,7 +153,7 @@ export function afterTriggerMessage(){
     document.getElementById("suggestor-and").removeAttribute("disabled"); 
     document.getElementById("suggestor-or").removeAttribute("disabled"); 
     document.getElementById("suggestor-not").removeAttribute("disabled"); 
-    document.getElementById("suggestor-action").removeAttribute("disabled"); 
+    //document.getElementById("suggestor-action").removeAttribute("disabled"); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", ""); 
      let text = `
@@ -185,7 +172,7 @@ export function afterTriggerOpMessage(){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").setAttribute("disabled", ""); 
+    //document.getElementById("suggestor-action").setAttribute("disabled", ""); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", ""); 
  
@@ -203,11 +190,11 @@ export function afterNotMessage(){
     document.getElementById("suggestor-and").removeAttribute("disabled"); 
     document.getElementById("suggestor-or").removeAttribute("disabled"); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").removeAttribute("disabled"); 
+    //document.getElementById("suggestor-action").removeAttribute("disabled"); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", ""); 
      let text = `
-     Click on "AND", OR" or "ACTION" to add the operator (if needed) and obtain more precise suggestions
+    Click the "When" checkbox to define a temporal interval for the negation 
  `;
     document.getElementById('textarea-suggestion-expl').innerHTML = "";
     document.getElementById('textarea-suggestion-expl').innerHTML = text;
@@ -231,7 +218,7 @@ export function afterActionMessage(){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").setAttribute("disabled", ""); 
+    //document.getElementById("suggestor-action").setAttribute("disabled", ""); 
     document.getElementById("suggestor-sequential").removeAttribute("disabled"); 
     document.getElementById("suggestor-parallel").removeAttribute("disabled"); 
      let text = `
@@ -248,7 +235,7 @@ export function afterActionOpMessage(){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").setAttribute("disabled", ""); 
+    //document.getElementById("suggestor-action").setAttribute("disabled", ""); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", "");
  let text =  `
@@ -271,7 +258,7 @@ export function startActionEditing(){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").setAttribute("disabled", ""); 
+    //document.getElementById("suggestor-action").setAttribute("disabled", ""); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", "");
 }
@@ -288,7 +275,7 @@ export function startTriggerEditing(){
     document.getElementById("suggestor-and").setAttribute("disabled", ""); 
     document.getElementById("suggestor-or").setAttribute("disabled", ""); 
     document.getElementById("suggestor-not").setAttribute("disabled", ""); 
-    document.getElementById("suggestor-action").setAttribute("disabled", ""); 
+    //document.getElementById("suggestor-action").setAttribute("disabled", ""); 
     document.getElementById("suggestor-sequential").setAttribute("disabled", ""); 
     document.getElementById("suggestor-parallel").setAttribute("disabled", "");
 }

@@ -13,7 +13,7 @@ import {
 
 import {
   printError, cleanTextAreaAlerts, afterTriggerMessage, afterActionMessage,
-  afterTriggerOpMessage, afterActionOpMessage
+  afterTriggerOpMessage, afterActionOpMessage, afterNotMessage
 } from "./textarea_manager.js";
 
 import { setActionRevert, removeActionRevert, moveSingleBlockToMain } from "./dom_modifiers.js";
@@ -127,6 +127,22 @@ export function addedTriggerOpToWorkspace(event) {
     }
   }
 }
+
+/**
+ * 
+ * @param {*} event 
+ */
+ export function addedNegationToWorkspace(event) {
+    "use strict";
+    let workspace = getWorkspace();
+    if (event.type && event.type === 'create') {
+      let block = workspace.blockDB_[event.blockId];
+      if (block && block.type ==="not_dynamic") {
+          afterNotMessage();
+          //ruleSuggestorManager(block);
+      }
+    }
+  }
 
 /**
  * 

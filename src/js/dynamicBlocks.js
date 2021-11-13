@@ -41,8 +41,8 @@ Blockly.Blocks['not_dynamic'] = {
     this.appendDummyInput()
       .appendField("Negation is applied to this block");
     this.appendDummyInput() //remove these 2 field to have a "static" not behaviour (without "when")
-      .appendField("(Optional) when: ")
-      .appendField(checkbox, 'when_input');
+      .appendField(checkbox, 'when_input')
+      .appendField("(Optional) when: ");
 
     this.setPreviousStatement(true);
     this.setColour(210);
@@ -70,12 +70,12 @@ Blockly.Blocks['not_dynamic'] = {
       //if(whenInput){
       this.appendDummyInput("when_input_day")
         .appendField(new Blockly.FieldCheckbox("false"), 'day_check')
-        .appendField("Day: ")
+        .appendField("(Optional) Day: ")
 
         .appendField(new Blockly.FieldDate(), 'day_value');
 
       this.appendDummyInput("when_input_start_hour")
-        .appendField(new Blockly.FieldCheckbox("false"), 'start_time_check')
+        //.appendField(new Blockly.FieldCheckbox("false"), 'start_time_check')
         .appendField("Start time: ")
         .appendField(new Blockly.FieldDropdown([["00", "00"], ["01", "01"], ["02", "02"], ["03", "03"],
         ["04", "04"], ["05", "05"], ["06", "06"], ["07", "07"], ["08", "08"], ["09", "09"], ["10", "10"],
@@ -96,7 +96,7 @@ Blockly.Blocks['not_dynamic'] = {
         ]), "Mins");
 
       this.appendDummyInput("when_input_end_hour")
-        .appendField(new Blockly.FieldCheckbox("false"), 'end_time_check')
+        //.appendField(new Blockly.FieldCheckbox("false"), 'end_time_check')
         .appendField("End time: ")
         .appendField(new Blockly.FieldDropdown([["00", "00"], ["01", "01"], ["02", "02"], ["03", "03"],
         ["04", "04"], ["05", "05"], ["06", "06"], ["07", "07"], ["08", "08"], ["09", "09"], ["10", "10"],

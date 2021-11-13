@@ -609,6 +609,20 @@ function getTriggerValue(actualBlock){
   }
 }
 
+function getTriggerIsNotValue(actualBlock){
+  "use strict";
+  if (actualBlock.getInput("not_input_statement")) {
+    let connection = actualBlock.getInput("not_input_statement").connection;
+    if (connection) {
+      let connectedBlock = connection.targetBlock();
+      if (connectedBlock && connectedBlock.type === "not_dynamic") {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * 
  * @param {*} actualBlock 
@@ -620,71 +634,53 @@ function getTriggerNotValue(actualBlock){
     if (connection) {
       let connectedBlock = connection.targetBlock();
       if (connectedBlock && connectedBlock.type === "not_dynamic") {
-        // se non è settato il "when" non fare tutto questo
         //    console.log(connectedBlock.inputList);
+        let checkDayConnection = connectedBlock.getInput("when_input_day");
+        if(!checkDayConnection){ //If the "when" is not selected that connection does not exists
+          return;
+        }
         let values = [];
         let day="";
         let startTime="";
         let endTime="";  
-        //let checkDayConnection = connectedBlock.getInput("when_input_day").connection;
-        //if(checkDayConnection){
-          let dayField = connectedBlock.getInput("when_input_day");
-          let startTimeField = connectedBlock.getInput("when_input_start_hour");
-          let endTimeField = connectedBlock.getInput("when_input_end_hour");
-          let checkDay = false;
-          let checkStartTime = false;
-          let checkEndTime = false;
-          if(dayField) {
+        let dayField = connectedBlock.getInput("when_input_day");
+        let checkDay = false;
           dayField.fieldRow.forEach(function(e){
-            console.log(e.name);
-            console.log(e.state);
-            if(e.name==="day_check" && e.state_ === true){
-              checkDay = true;
-            }
-            if(checkDay){
-              if(e.name==="day_value"){
-                day = e.text_;
-              }
-            }
-          });
-          }
-          let startTimeHour;
-          let startTimeMin;
-          if(startTimeField) {
-          startTimeField.fieldRow.forEach(function(e){
-            if(e.name==="start_time_check" && e.state_ === true){
-              checkStartTime = true;
-            }
-            if(checkStartTime){
-              if(e.name==="Hours"){
-                startTimeHour = e.value_;
-              }
-              else if (e.name==="Mins"){
-                startTimeMin = e.value_;
-              }         
+              if(e.name==="day_check" && e.state_ === true){
+                checkDay = true;
               }
           });
-          startTime = startTimeHour + ":" + startTimeMin;
-          }
-          let endTimeHour;
-          let endTimeMin;
-          if(endTimeField) {
-          endTimeField.fieldRow.forEach(function(e){
-            if(e.name==="end_time_check" && e.state_ === true){
-              checkEndTime = true;
-            }
-            if(checkEndTime){
-              if(e.name==="Hours"){
-                endTimeHour = e.value_;
-              }
-              else if (e.name==="Mins"){
-                endTimeMin = e.value_;
-              }         
-
-            }
-          });
-          endTime = endTimeHour + ":" + endTimeMin;
+          if(checkDay){
+            dayField.fieldRow.forEach(function(e){
+                if(e.name==="day_value"){
+                  day = e.text_;
+                }
+            });
         }
+        let startTimeField = connectedBlock.getInput("when_input_start_hour");
+        let startTimeHour;
+        let startTimeMin;
+        startTimeField.fieldRow.forEach(function(e){
+            if(e.name==="Hours"){
+              startTimeHour = e.value_;
+            }
+            else if (e.name==="Mins"){
+              startTimeMin = e.value_;
+            }         
+        });
+        startTime = startTimeHour + ":" + startTimeMin;
+        let endTimeHour;
+        let endTimeMin;
+        let endTimeField = connectedBlock.getInput("when_input_end_hour");
+        endTimeField.fieldRow.forEach(function(e){
+          if(e.name==="Hours"){
+            endTimeHour = e.value_;
+          }
+          else if (e.name==="Mins"){
+            endTimeMin = e.value_;
+          }         
+        });
+        endTime = endTimeHour + ":" + endTimeMin;
         values.push(day, startTime, endTime);
         return values;
       }
@@ -699,7 +695,7 @@ function getTriggerNotValue(actualBlock){
 function getTriggerElement(actualBlock){
   let element = {};
   element.displayedName = actualBlock.getFieldValue("displayed_name");
-  element.possibleValues = actualBlock.getFieldValue("TRIGGER_VALUE");
+  element.possibleValues = actualBlock.possibleValues;
   element.realName = actualBlock.getFieldValue("real_name");
   element.triggerType = "both";
   element.type = "ENUM"; //TODO controllare
@@ -735,7 +731,8 @@ function createTriggerArr(_rule) {
       trigger.startGroup = "";
       trigger.closeGroup = "";
       trigger.notValue = getTriggerNotValue(_rule.blocks[block]);  
-      trigger.isNot = trigger.notValue ? true : false;
+      trigger.isNot = getTriggerIsNotValue(_rule.blocks[block]);  
+      //trigger.isNot = trigger.notValue ? true : false;
       trigger.element = getTriggerElement(_rule.blocks[block]); 
       triggerList.push(trigger);
     }
@@ -995,7 +992,8 @@ function prepareTmpTrigger(_rule, j) {
   _tmpTrigger.startGroup = _rule.triggers[j].startGroup;
   _tmpTrigger.closeGroup = _rule.triggers[j].closeGroup;
   _tmpTrigger.notValue = (_rule.triggers[j].notValue !== undefined) ? _rule.triggers[j].notValue : [];
-  _tmpTrigger.isNot = _tmpTrigger.notValue.length > 0 ? true : false;
+  //_tmpTrigger.isNot = _tmpTrigger.notValue.length > 0 ? true : false;
+  _tmpTrigger.isNot = _rule.triggers[j].isNot;
   _tmpTrigger.element = _rule.triggers[j].element;
   return _tmpTrigger;
 }
@@ -1154,7 +1152,8 @@ export function createTriggerFromSingleBlock(block){
       trigger.startGroup = "";
       trigger.closeGroup = "";
       trigger.notValue = getTriggerNotValue(block);  
-      trigger.isNot = trigger.notValue ? true : false;
+      trigger.isNot = getTriggerIsNotValue(block);
+      //trigger.isNot = trigger.notValue ? true : false;
       trigger.element = getTriggerElement(block); 
     return trigger;
 }

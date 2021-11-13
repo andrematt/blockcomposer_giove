@@ -93,7 +93,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     document.getElementById("suggestor-and").onclick = function () { startRefineRule("and") };
     document.getElementById("suggestor-or").onclick = function () { startRefineRule("or") };
     document.getElementById("suggestor-not").onclick = function () { startRefineRule("not") };
-    document.getElementById("suggestor-action").onclick = function () { startRefineRule("rule") };
+    //document.getElementById("suggestor-action").onclick = function () { startRefineRule("rule") };
     document.getElementById("suggestor-sequential").onclick = function () { startRefineRule("sequential") };
     document.getElementById("suggestor-parallel").onclick = function () { startRefineRule("parallel") };
   }
@@ -702,33 +702,38 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     if (leafData.realName === "medicationName") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
+        //.appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
+        .appendField(new Blockly.FieldTextInput("Medicine name"), "TRIGGER_VALUE")
         .appendField("taken", "MEDICINE_TAKEN");
     }
     
     if (leafData.realName === "medicine") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
+        //.appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
+        .appendField(new Blockly.FieldTextInput("Medicine name"), "TRIGGER_VALUE")
         .appendField("taken", "MEDICINE_TAKEN");
     }
 
     if (leafData.realName === "speechRecognition") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        //.appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "TRIGGER_VALUE")
     }
     
     if (leafData.realName === "vocalSentence") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        //.appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "TRIGGER_VALUE")
     }
     
     if (leafData.realName === "vocalInput") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        //.appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "TRIGGER_VALUE")
     }
 
     if (findInBooleanTriggers(leafData.realName)){
@@ -738,6 +743,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
 
     if (leafData.possibleValues) {
       let valuesArray = [];
+      block.possibleValues = leafData.possibleValues;
       for (let select in leafData.possibleValues) {
         valuesArray.push([leafData.possibleValues[select], select]);
       }
@@ -1348,6 +1354,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
   workspace.addChangeListener(Listeners.addedActionToWorkspace);
   workspace.addChangeListener(Listeners.addedTriggerOpToWorkspace);
   workspace.addChangeListener(Listeners.addedActionOpToWorkspace);
+  workspace.addChangeListener(Listeners.addedNegationToWorkspace);
   workspace.addChangeListener(Listeners.eventListenerForTimeTrigger);
   workspace.addChangeListener(Listeners.addedBlockToWorkspace);
   workspace.addChangeListener(Listeners.removedBlockFromWorkspace);
