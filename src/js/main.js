@@ -414,7 +414,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     }
     */
     if (leafData.possibleValues) {
-
+      block.possibleValues = leafData.possibleValues;
       let valuesArray = [];
       // testo di default per il field
       let text = "Set: ";

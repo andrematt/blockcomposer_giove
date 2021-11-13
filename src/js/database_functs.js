@@ -1350,7 +1350,7 @@ function makeRuleObj(blockDb, isUpdate, id) {
         realName: _rule.actions[k].action.realName,
         type: _rule.actions[k].type,
         xPath: _rule.actions[k].action.xPath,
-        possibleValues: _rule.actions[k].possibleValues
+        possibleValues: _rule.actions[k].action.possibleValues
       },
       operator: _rule.actions[k].operator,
       //timing: _rule.actions[k].timing,
