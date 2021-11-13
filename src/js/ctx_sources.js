@@ -7,8 +7,8 @@
 const nodeUrl = "http://localhost:1880/";
 
 // Online
-const triggers_url = "https://giove.isti.cnr.it/demo/pat/pat-node-server/triggers_test_studenti_pretty_no_switch.json";
-const actions_url = "https://giove.isti.cnr.it/demo/pat/pat-node-server/actions_test_studenti_con_tempi.json";
+const triggers_url = "https://giove.isti.cnr.it/demo/pat/pat-node-server/EN_12_11.json";
+const actions_url = "https://giove.isti.cnr.it/demo/pat/pat-node-server/en_actions_12_11.json";
 const db_access_url ="https://giove.isti.cnr.it/demo/pat/pat-sqlite-server/db_access.php";
 
 

@@ -49,7 +49,7 @@
                 Save rule
               </button>
               <button data-micromodal-trigger="modal-2" id="button-modal-get" class="pure-button" type="button">
-                Get rules
+                My rules
               </button>
             </div>
           </div>
@@ -132,18 +132,18 @@
         <div class="pure-menu pure-menu-horizontal">
           <ul class="pure-menu-list">
             <li class="pure-menu-item">
-              <a href="#" class="pure-menu-link" id="suggestor-step-by-step">Step-by-step</a>
+              <a href="#" class="pure-menu-link disabled-element" id="suggestor-step-by-step">Step-by-step</a>
             </li>
             <li class="pure-menu-item">
-              <a href="#" class="pure-menu-link" id="suggestor-full-rule">Full rule</a>
+              <a href="#" class="pure-menu-link disabled-element" id="suggestor-full-rule">Full rule</a>
             </li>
             <li class="pure-menu-item">
-              <a href="#" class="pure-menu-link" id="suggestor-none">None</a>
+              <a href="#" class="pure-menu-link disabled-element" id="suggestor-none">None</a>
             </li>
           </ul>
         </div>
         <div id="rec-type-text-div" class="rec-type-text">
-          Recommendation type: step-by-step
+          Suggestions are not active 
         </div>
       </div>
     </div>
@@ -201,9 +201,12 @@
               <select name="goal" id="goal">
                 <option value="none">--none--</option>
                 <option value="safety">Safety</option>
+                <option value="security">Security</option>
                 <option value="health">Health</option>
                 <option value="wellbeing">Well-being</option>
                 <option value="comfort">Comfort</option>
+                <option value="sociality">Sociality</option>
+                <option value="energysaving">Energy Saving</option>
               </select>
             </div>
           </form>
@@ -356,6 +359,27 @@
       </div>
     </div>
   </div>
+  
+  <!-- modal warnings -->
+  <div class="modal micromodal-slide" id="modal-warning" aria-hidden="true">
+    <div class="modal__overlay" tabindex="-1" data-micromodal-close>
+      <div class="modal__container" role="dialog" aria-modal="true" aria-labelledby="modal-5-title">
+        <header class="modal__header">
+          <h2 class="modal__title" id="modal-check-title">
+            Warning
+          </h2>
+          <button class="modal__close" aria-label="Close modal" data-micromodal-close></button>
+        </header>
+        <main class="modal__content" id="modal-warning-content">
+          <p>
+          </p>
+        </main>
+        <footer class="modal__footer">
+          <button class="pure-button" data-micromodal-close aria-label="Close this dialog window">Close</button>
+        </footer>
+      </div>
+    </div>
+  </div>
 
   </div>
 
@@ -423,6 +447,10 @@
       else {
         document.getElementById('textarea-alerts').innerHTML = "";
         document.getElementById('textarea-alerts').innerHTML = "Can't save: " + checkStatus;
+        // If rule is not saved it is a problem: better show also a modal
+        MicroModal.show('modal-warning');
+        document.getElementById('modal-warning-content').innerHTML = "";
+        document.getElementById('modal-warning-content').innerHTML = "Can't save: " + checkStatus;
       }
     }
 

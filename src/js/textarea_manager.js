@@ -1,4 +1,4 @@
-import {startRefineRule, getRecType} from "./main.js";
+import {startRefineRule, checkInTriggerInfo, checkInActionInfo, getRecType} from "./main.js";
 
 export function saveOkMessage(){
     document.getElementById('textarea-alerts').innerHTML = "";
@@ -23,7 +23,143 @@ export function changeRecTypeDiv(){
 }
 
 
+
 /**
+ *
+ */
+function childNotContainsAndOr(block){
+    let notAndOr = true; 
+    block.childBlocks_.forEach( (e) => {
+        if (e.type === "and" || e.type === "or") { 
+            notAndOr = false;
+        }
+    })
+    return notAndOr;
+}
+
+/**
+ *
+ */
+function childNotContainsNot(block){
+    let notNegation = true; 
+    block.childBlocks_.forEach( (e) => {
+        if (e.type === "not_dynamic") { 
+            notNegation = false;
+        }
+    })
+    return notNegation;
+}
+
+/**
+ * This is not perfect, because when a block is deleted the focus pass on the 
+ * parent block, but at least it work. I can't understand how to get the parent 
+ * block of one in deleting, because when the "delete" block is captured, the 
+ * block has already been removed from the worspace, hence I can't retreive its
+ * parent. 
+ */
+export function showCorrectTextareaOperatorRemove(){
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+}
+
+/**
+ * Show the operators when a  
+ * @param {*} block 
+ */
+export function showCorrectTextareaOperatorCreate(block){
+if (checkInTriggerInfo(block)){
+    if (childNotContainsAndOr(block)){
+    document.getElementById("suggestor-and").removeAttribute("disabled"); 
+    document.getElementById("suggestor-or").removeAttribute("disabled"); 
+    }
+    else {
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    }
+    if (childNotContainsNot(block)){
+    document.getElementById("suggestor-not").removeAttribute("disabled"); 
+    }
+    else {
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+    }
+ }
+ else if (checkInActionInfo(block)){ //for the moment, just deselect all buttons. To be modified when action ops will be used
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+ }
+ else if(block.type === "not_dynamic"){ //call again showcorrect... on the parent element
+        if(block.parentBlock_){
+            showCorrectTextareaOperatorCreate(block.parentBlock_);
+        }
+
+    }
+    else if (block.type === "and" || block.type === "or"){ //call again showcorrect... on the parent element
+        if(block.parentBlock_){
+            showCorrectTextareaOperatorCreate(block.parentBlock_);
+        }
+
+    }
+   
+}
+
+/**
+ * 
+ * @param {*} block 
+ */
+export function showCorrectTextareaOperatorMove(block){
+if (checkInTriggerInfo(block)){
+    console.log(block)
+    if (childNotContainsAndOr(block)){
+    document.getElementById("suggestor-and").removeAttribute("disabled"); 
+    document.getElementById("suggestor-or").removeAttribute("disabled"); 
+    }
+    else {
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    }
+    if (childNotContainsNot(block)){
+    document.getElementById("suggestor-not").removeAttribute("disabled"); 
+    }
+    else {
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+    }
+ }
+ else if (checkInActionInfo(block)){ //for the moment, just deselect all buttons. To be modified when action ops will be used
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+ }
+ else if(block.type === "not_dynamic"){ //If a not/and/or is clicked/moved, don't show any possible next element
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+    }
+    else if (block.type === "and" || block.type === "or"){ ///If a not/and/or is clicked/moved, don't show any possible next element
+    document.getElementById("suggestor-and").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-or").setAttribute("disabled", ""); 
+    document.getElementById("suggestor-not").setAttribute("disabled", ""); 
+    }
+}
+/**
+ * 
+ * @param {*} event 
+ */
+ export function addedNegationToWorkspace(event) {
+    "use strict";
+    let workspace = getWorkspace();
+    if (event.type && event.type === 'create') {
+      let block = workspace.blockDB_[event.blockId];
+      if (block && block.type ==="not_dynamic") {
+          afterNotMessage();
+          //ruleSuggestorManager(block);
+      }
+    }
+  }
+
+
+  /**
  * 
  */
 export function afterTriggerMessage(){

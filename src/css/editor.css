@@ -329,6 +329,10 @@ input:focus {
 .support-container .change-type-div {
   font-size: 1em;
 }
+.support-container .change-type-div li .disabled-element {
+  pointer-events: none;
+  opacity: 0.7;
+}
 .support-container .change-type-div li .pure-menu-link {
   color: black;
   font-size: 1.2em;

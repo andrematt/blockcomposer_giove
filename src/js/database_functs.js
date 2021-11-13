@@ -748,7 +748,7 @@ function createTriggerArr(_rule) {
 /**
  * TODO: una volta che è finito l'array di actions, fare funct che aggiunge ad
  * ogni entry se si tratta di azione seq o par, nel secondo caso aggiungi 
- * parallelGroup e branch
+ * parallelGroup e branch NON IMPORTA, non più usato parallelbranch
  * @param {*} _rule 
  */
 function createActionArr(_rule) {
@@ -763,11 +763,13 @@ function createActionArr(_rule) {
       let action = {};
       action.action = {};
       //action.action.realName = _rule.blocks[block].getFieldValue("real_name");
-      action.action.realName = _rule.blocks[block].type;
+      action.action.compositeName = _rule.blocks[block].type;
+      action.action.realName = _rule.blocks[block].realName;
       action.type = _rule.blocks[block].getFieldValue("type");
       action.action.type = _rule.blocks[block].getFieldValue("type");
+      action.action.possibleValues = _rule.blocks[block].possibleValues;
       action.parent = _rule.blocks[block].getFieldValue("parent_name");
-      action.timing = _rule.blocks[block].timing;
+      action.action.xPath = _rule.blocks[block].getFieldValue("xPath") ? _rule.blocks[block].getFieldValue("xPath") : "none";
       action.nextElement = getNextBlockAction(_rule.blocks[block]);
       // di default prende come operator e value i valori della select e
       // dell'input, eventualmente dopo vengono aggiornati.
@@ -776,6 +778,21 @@ function createActionArr(_rule) {
          action.operator = getNextOperatorAction(_rule.blocks[block]);
       if (!_rule.blocks[block].isActionArray) {
         action.value = _rule.blocks[block].getFieldValue("INPUT_FIELD_VALUE");
+        // Queste selezioni "singole" non vanno bene, andrebbe preso il 
+        // possiblevalues e creato dinamicamente da li
+        // Azioni relative al nuovo allarme (siren, call police, ...);
+        if (action.type === 'custom:notificationMode' && action.action.compositeName==="Alarms2-notificationMode") {
+        let select_value = _rule.blocks[block].getFieldValue("SELECT_FIELD_VALUE");
+          if (select_value === "0") {
+            action.value = "Siren";
+          }
+          if (select_value === "1") {
+            action.value = "Call the Police";
+          }
+          if (select_value === "2") {
+            action.value = "Call the Firefighter";
+          }
+        } 
       
         // azioni relative ai servizi amazon
         if (action.type === 'invokeFunctions:startRoutine') {
@@ -793,6 +810,17 @@ function createActionArr(_rule) {
             action.value = "PETAL_ASSISTANT";
           }
         } 
+        
+        // azioni relative a porte e finestre
+        if (action.type === 'invokeFunctions:changeDoorState') {
+          let select_value = _rule.blocks[block].getFieldValue("SELECT_FIELD_VALUE");
+          if (select_value === "0") {
+            action.value = "ON";
+          }
+          else {
+            action.value = "OFF";
+          }
+        }
 
         // azioni relative alle luci
         if (action.type === 'invokeFunctions:changeApplianceState') {
@@ -941,8 +969,6 @@ function prepareTmpRule(_rule) {
     triggers: [],
     actions: [],
     actionMode: _rule.actionMode
-    //naturalLanguage:ruleObj.naturalLanguage
-    //naturalLanguage:GLOBALS.currentNl //viene salvata l'ultima modifica fatta al testo, non quello eventualmente già presente (es prendo una regola in inglese, non modifico nulla e salvo: il testo rimarrebbe in inglese)
   };
   return (_tmpRule);
 }
@@ -956,16 +982,16 @@ function prepareTmpTrigger(_rule, j) {
   "use strict";
   let _tmpTrigger = {};
   _tmpTrigger.triggerType = _rule.triggers[j].triggerType;
-  _tmpTrigger.depth = _rule.triggers[j].depth;
+  //_tmpTrigger.depth = _rule.triggers[j].depth;
   _tmpTrigger.dimension = _rule.triggers[j].dimension;
   _tmpTrigger.dimensionId = _rule.triggers[j].dimensionId;
   _tmpTrigger.nextOperator = _rule.triggers[j].nextOperator;
   _tmpTrigger.nextElement = _rule.triggers[j].nextElement;
   _tmpTrigger.operator = _rule.triggers[j].operator;
   _tmpTrigger.parent = _rule.triggers[j].parent;
-  _tmpTrigger.type = _rule.triggers[j].type;
+  //_tmpTrigger.type = _rule.triggers[j].type;
   _tmpTrigger.value = _rule.triggers[j].value;
-  _tmpTrigger.actualDataValue = _rule.triggers[j].actualDataValue;
+  //_tmpTrigger.actualDataValue = _rule.triggers[j].actualDataValue; //Cos'è actualDataValue? rimuovere da tutte le parti?
   _tmpTrigger.startGroup = _rule.triggers[j].startGroup;
   _tmpTrigger.closeGroup = _rule.triggers[j].closeGroup;
   _tmpTrigger.notValue = (_rule.triggers[j].notValue !== undefined) ? _rule.triggers[j].notValue : [];
@@ -1034,6 +1060,7 @@ function setTriggerGroup(allTriggers) {
 
 /**
  * Calcola la profondità di ogni trigger
+ * Non usato!
  * @param {*} block 
  * @param {*} j 
  * @param {*} allTriggers 
@@ -1305,14 +1332,15 @@ function makeRuleObj(blockDb, isUpdate, id) {
   }
 
   var _tmpRule = prepareTmpRule(_rule);
-
+  // Serve??
   let triggersWithGroup = setTriggerGroup(_rule.triggers);
   _rule.triggers = triggersWithGroup;
 
   for (var j = 0; j < _rule.triggers.length; j++) {
-    setTriggerDepth(_rule.triggers[j], j, _rule.triggers);
-    _rule.triggers[j].depth = lastDepth;
-    lastDepth = 0;
+    //depth non si è mai usata, era per le parentesi
+    //setTriggerDepth(_rule.triggers[j], j, _rule.triggers);
+    //_rule.triggers[j].depth = lastDepth;
+    //lastDepth = 0;
     var _tmpTrigger = prepareTmpTrigger(_rule, j);
     _tmpRule.triggers.push(_tmpTrigger);
   }
@@ -1321,10 +1349,12 @@ function makeRuleObj(blockDb, isUpdate, id) {
     var _tmpAction = {
       action: {
         realName: _rule.actions[k].action.realName,
-        type: _rule.actions[k].type
+        type: _rule.actions[k].type,
+        xPath: _rule.actions[k].action.xPath,
+        possibleValues: _rule.actions[k].possibleValues
       },
       operator: _rule.actions[k].operator,
-      timing: _rule.actions[k].timing,
+      //timing: _rule.actions[k].timing,
       parent: _rule.actions[k].parent,
       nextElement: _rule.actions[k].nextElement,
       type: _rule.actions[k].type,

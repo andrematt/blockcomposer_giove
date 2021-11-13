@@ -26,7 +26,7 @@ data.forEach(item => {
     const outputs = [
         item[6]
     ];
-    console.log(item[6]);
+    //console.log("output: ", item[6]);
    neuralNetwork.addData(inputs,outputs); 
 });
     modelReady();
@@ -34,7 +34,7 @@ data.forEach(item => {
 
 function modelReady() {
   neuralNetwork.normalizeData();
-  neuralNetwork.train({ epochs: 5, batch: 8 }, whileTraining, finishedTraining);
+  neuralNetwork.train({ epochs: 2, batch: 8 }, whileTraining, finishedTraining);
 }
 
 function whileTraining(epoch, logs) {

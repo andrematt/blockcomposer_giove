@@ -6,3 +6,6 @@ nors/
 pat-node-server/
 pat-sqlite-server/
 .history/
+
+# Settings
+.vscode/

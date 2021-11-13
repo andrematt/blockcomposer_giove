@@ -11,6 +11,7 @@ import * as neuralNetwork from "./neural_network.js";
 import * as RS_values from "./rs_values.js";
 import * as ModalManager from "./modal_manager.js"
 import { CPT } from "./CPT/index.js"
+import { getDimIdTable } from "./dimension_ids.js";
 
 /**
  * TODO: 
@@ -30,8 +31,8 @@ let triggerBlocks;
 let actionBlocks;
 let ruleSequence;
 let ruleBlocksArr = [];
-let triggerCompleteInfo = [];
-let actionCompleteInfo = [];
+let triggerCompleteInfo = {};
+let actionCompleteInfo = {};
 let triggersXml = "";
 let actionsXml = "";
 let lastBlocklyEvent = "";
@@ -61,7 +62,8 @@ const actionOperators = ["parallel_dynamic", "sequential", "parallel"];
 const triggerTimeBlocks = ["day", "hour_min"];
 const actionSupportBlocks = ["parallel_dynamic", "action_placeholder", "sequential", "parallel"];
 let revertPossibility = "remove";
-let recommendationType = "Step by step recommendations";
+//let recommendationType = "Step by step recommendations";
+let recommendationType = "none";
 let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
 
 /**
@@ -134,13 +136,31 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
    * Funzione asincrona: aspetta il caricamento dei trigger, chiama funct per 
    * creare l'albero dei trigger e ridisegnare la toolbox 
    */
-  async function waitForTriggers() {
+  async function waitForTriggers2() {
     myTriggers = await Init.loadTriggersAsync();
     const triggerWithCategoryData = addCategoryDataToAttributeTrigger(myTriggers);
     loadTriggersToolboxRecursive(triggerWithCategoryData);
     rebuildToolbox();
     //addTriggersToConnections();
   }
+
+  /**
+   * Funzione asincrona: aspetta il caricamento dei trigger, chiama funct per 
+   * creare l'albero dei trigger e ridisegnare la toolbox 
+   */
+   async function waitForTriggers() {
+    myTriggers = await Init.loadTriggersAsync();
+    console.log(myTriggers);
+    //const triggerWithCategoryData = addCategoryDataToAttributeTrigger(myTriggers);
+    for (let element in myTriggers){
+      addCategoryDataToAttributeTrigger(myTriggers[element])
+    }
+    console.log(myTriggers);
+    loadTriggersToolboxRecursive(myTriggers);
+    rebuildToolbox();
+    //addTriggersToConnections();
+  }
+
 
   /**
    * Funzione asincrona: aspetta il caricamento delle azioni, chiama funct per 
@@ -153,12 +173,55 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     //addActionsToConnections();
   }
 
+
+/**
+ * If passedSchema is not an array, add dimensionId if needed, recursive call 
+ * on nodes and attributes. 
+ * Same if is an array. 
+ * @param {*} passedSchema 
+ * @param {*} dimensionId 
+ */
+  function addCategoryDataToAttributeTrigger(passedSchema, dimensionId = false){
+    // for sugli attributi: se ha attributi aggiungi
+    // for sui nodi: se ha nodi chiama ricorsivo
+    if(!passedSchema.dimensionId){
+      passedSchema.dimensionId = dimensionId;
+    }
+      if(passedSchema.nodes) {
+        passedSchema.nodes.forEach( (ee) => {
+          addCategoryDataToAttributeTrigger(ee, passedSchema.dimensionId);
+        })
+      }
+      if(passedSchema.attributes){
+        passedSchema.attributes.forEach( (ee) => {
+          addCategoryDataToAttributeTrigger(ee, passedSchema.dimensionId);
+        })
+    }
+
+    for (let i = 0; i<passedSchema.length; i++){
+      if(!passedSchema[i].dimensionId){
+        passedSchema[i].dimensionId = dimensionId;
+      }
+      if(passedSchema[i].nodes) {
+      passedSchema[i].nodes.forEach( (ee) => {
+        addCategoryDataToAttributeTrigger(ee, passedSchema[i].dimensionId);
+      })
+    }
+    if(passedSchema[i].attributes){
+      passedSchema[i].attributes.forEach( (ee) => {
+        addCategoryDataToAttributeTrigger(ee, passedSchema[i].dimensionId);
+      })
+    }
+  }
+}
+
+
   /** 
    *  Aggiunge le informazioni della categoria (realName, displayedName, 
    *  dimensionId) agli attributi, per poterli recuperare senza dover guardare 
    *  all'elemento padre.
    */
-  function addCategoryDataToAttributeTrigger(passedSchema) {
+  function addCategoryDataToAttributeTrigger2(passedSchema) {
     let schema = passedSchema;
     for (let element in schema) {
       for (let i = 0; i < schema[element].length; i++) {
@@ -212,8 +275,9 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     let xPath = (leafData.xPath ? leafData.xPath : "xPath missing!!");
     block.isActionArray = true;
     block.name = name;
-    block.timing = leafData.timing;
-    block.timingDesc = leafData.timing + " action";
+    block.realName = leafData.realName;
+    //block.timing = leafData.timing;
+    //block.timingDesc = leafData.timing + " action";
     block.appendDummyInput("BLOCK_HEADER")
       .appendField(new Blockly.FieldLabel(name, "block-name"))
       .appendField(name, "displayed_name")
@@ -233,7 +297,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     block.setPreviousStatement(true, null);
     block.setNextStatement(true, null);
     block.setHelpUrl('');
-    block.setTooltip(block.timingDesc);
+    block.setTooltip(name);
 
     if (leafData.realName === "alarmText") {
       /* better remove this for the test
@@ -310,8 +374,9 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     console.log(leafData.type);
     let xPath = (leafData.xPath ? leafData.xPath : "xPath missing!!");
     block.name = name;
-    block.timing = leafData.timing;
-    block.timingDesc = leafData.timing + " action";
+    block.realName = leafData.realName;
+    //block.timing = leafData.timing;
+    //block.timingDesc = leafData.timing + " action";
     block.appendDummyInput("BLOCK_HEADER")
       .appendField(new Blockly.FieldLabel(name, "block-name"))
       .appendField(name, "displayed_name")
@@ -329,7 +394,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     block.setInputsInline(false);
     block.setPreviousStatement(true, null);
     block.setNextStatement(true, null);
-    block.setTooltip(block.timingDesc);
+    block.setTooltip(name);
     block.setHelpUrl('');
     /*
     if (block.timingDesc === "immediate action") {
@@ -505,13 +570,14 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
    */
   function createMultipleTrigger(block, passedLeafData, name, parentName, checkbox) {
     const leafData = passedLeafData;
-    Object.freeze(leafData);
+    let xPath = (leafData.xPath ? leafData.xPath : "xPath missing!!");
     block.name = name;
     block.blockType = "trigger";
     block.isTriggerArray = true;
     block.appendValueInput("TRIGGER_TYPE");
     //.appendField("Trigger type:");
-    let dimensionId = "" + leafData.categoryDimensionId;
+    //let dimensionId = "" + leafData.categoryDimensionId; ???????
+    let dimensionId = "" + leafData.dimensionId;
 
     block.appendDummyInput("BLOCK_HEADER")
       .appendField(new Blockly.FieldLabel(name, "block-name"))
@@ -562,7 +628,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
         //.setCheck(null)
 
         .appendField(new Blockly.FieldDropdown(valuesArray), "TRIGGER_OP")
-        .appendField(new Blockly.FieldDropdown([["house", "HOUSE"], ["entrance", "ENTRANCE"], ["kitchen", "KITCHEN"], ["bedroom", "BEDROOM"], ["bathroom", "BATHROOM"], ["living room", "LIVINGROOM"], ["corridor", "CORRIDOR"]]), "TRIGGER_VALUE")
+        .appendField(new Blockly.FieldDropdown([["house", "HOUSE"], ["entrance", "ENTRANCE"], ["kitchen", "KITCHEN"], ["bedroom", "BEDROOM"], ["bathroom", "BATHROOM"], ["living room", "LIVINGROOM"], ["corridor", "CORRIDOR"], ["garden", "GARDEN"]]), "TRIGGER_VALUE")
       /*
       block.appendDummyInput("CHOOSE_FROM_SELECT")
         //.setCheck(null)
@@ -585,6 +651,7 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
    */
   function createStandardTrigger(block, passedLeafData, name, parentName, checkbox) {
     const leafData = passedLeafData;
+    let xPath = (leafData.xPath ? leafData.xPath : "xPath missing!!");
     //Object.freeze(leafData);
     //console.log(leafData);
     //console.log(name);
@@ -594,7 +661,8 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     block.blockType = "trigger";
     block.appendValueInput("TRIGGER_TYPE");
     //.appendField("Trigger type:");
-    let dimensionId = "" + leafData.categoryDimensionId;
+    //let dimensionId = "" + leafData.categoryDimensionId; //??????
+    let dimensionId = "" + leafData.dimensionId;
 
     block.appendDummyInput("BLOCK_HEADER")
       .appendField(new Blockly.FieldLabel(name, "block-name"))
@@ -637,12 +705,30 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
         .appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
         .appendField("taken", "MEDICINE_TAKEN");
     }
+    
+    if (leafData.realName === "medicine") {
+      block.getField("displayed_name").setVisible(false);
+      block.appendDummyInput()
+        .appendField(new Blockly.FieldTextInput("Medicine name"), "MEDICINE_NAME")
+        .appendField("taken", "MEDICINE_TAKEN");
+    }
 
     if (leafData.realName === "speechRecognition") {
       block.getField("displayed_name").setVisible(false);
       block.appendDummyInput()
-        .appendField(new Blockly.FieldTextInput("speech"), "SPEECH")
-      //.appendField("taken", "MEDICINE_TAKEN");
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+    }
+    
+    if (leafData.realName === "vocalSentence") {
+      block.getField("displayed_name").setVisible(false);
+      block.appendDummyInput()
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
+    }
+    
+    if (leafData.realName === "vocalInput") {
+      block.getField("displayed_name").setVisible(false);
+      block.appendDummyInput()
+        .appendField(new Blockly.FieldTextInput("sentence to be detected"), "SPEECH")
     }
 
     if (findInBooleanTriggers(leafData.realName)){
@@ -776,6 +862,15 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
     }
   }
 
+  function translateDimensionId(dimId){
+    let dimIdTable = getDimIdTable();
+    let catName = dimIdTable[dimId]; 
+    if(catName){
+      return catName.displayedName;
+    }
+    return "";
+  }
+
   /**
    * Crea l'XML di un trigger (nodo foglia), assegna a 
    * Blockly.JavaScript[leafData.realName] il js da chiamare quando viene aggiunto
@@ -785,6 +880,8 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
   function createTriggerDinamically(leafData, blockName) {
     const myLeafData = leafData;
     //Object.freeze(myLeafData);
+    leafData.categoryDisplayedName = translateDimensionId(leafData.dimensionId);
+    //console.log(leafData.categoryDisplayedName);
     Blockly.Blocks[blockName] = {
       init: function () {
         var checkbox = new Blockly.FieldCheckbox("false", function (pxchecked) {
@@ -921,10 +1018,13 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
               actionList.push(blockName);
               const myInfo = {
                 fullName: blockName,
+                xPath: e.attributes[i].xPath ? e.attributes[i].xPath : "none",
+                type: e.attributes[i].type,
+                possibleValues: e.attributes[i].possibleValues ? e.attributes[i].possibleValues : "none",
                 categoryName: categoryName,
                 realName: e.attributes[i].realName
               };
-              actionCompleteInfo.push(myInfo);
+              actionCompleteInfo[blockName] = myInfo;    
               actionsXml += ` 
               <block category="${categoryName}" type="${blockName}"></block>
             `;
@@ -934,13 +1034,15 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
             else {
               if (i === 0) {
                 actionList.push(blockName);
-                actionList.push(blockName);
                 const myInfo = {
                   fullName: blockName,
+                  xPath: e.attributes[i].xPath ? e.attributes[i].xPath : "none",
+                  type: e.attributes[i].type,
+                  possibleValues: e.attributes[i].possibleValues ? e.attributes[i].possibleValues : "none",
                   categoryName: categoryName,
                   realName: e.attributes[i].realName
                 };
-                actionCompleteInfo.push(myInfo);
+                actionCompleteInfo[blockName] = myInfo;
                 actionsXml += ` 
                 <block category="${categoryName}" type="${blockName}"></block>
               `;
@@ -985,6 +1087,73 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
       console.log(unsafe);
     }
   }
+
+    /**
+   * 
+   * @param {*} data 
+   */
+     function drawAttribute(data) {
+      //console.log(data);
+      const categoryName = escapeXml(data.englishDisplayedName);
+      const categoryRealName = escapeXml(data.realName);
+      triggersXml += `
+            <category colour="#065699" name="${categoryName}">
+          `;
+      for (let i = 0; i < data.attributes.length; i++) {
+        let blockName = data.attributes[i].dimensionId + "#" + escapeXml(data.attributes[i].xPath);
+        //let blockName = categoryRealName + "-" + escapeXml(data.attributes[i].realName);
+        createTriggerDinamically(data.attributes[i], blockName);
+        //se non fa parte della lista, disegna normalmente tutti gli
+        //attributi come nodi foglia
+        if (multipleTriggers.indexOf(data.realName) === -1) {
+          triggersXml += ` 
+                <block category = "${categoryName}" type="${blockName}" type2="${escapeXml(data.attributes[i].realName)}"></block>
+              `;
+          triggerList.push(blockName);
+          const myInfo = {
+            fullName: blockName,
+            xPath: data.attributes[i].xPath,
+            dimensionId: data.attributes[i].dimensionId,
+            type: data.attributes[i].type,
+            possibleValues: data.attributes[i].type === "ENUM" ? data.attributes[i].possibleValues : "none",
+            categoryName: categoryName,
+            realName: escapeXml(data.attributes[i].realName)
+          };
+          triggerCompleteInfo[blockName] = myInfo;
+          //triggerList.push(data.attributes[i].realName);
+        }
+        //se fa parte della lista, disegna solo il primo attributo
+        else {
+          if (i === 0) {
+            triggersXml += ` 
+                  <block category = "${categoryName}" type="${blockName}" type2="${escapeXml(data.attributes[i].realName)}"></block>
+                `;
+            triggerList.push(blockName);
+            const myInfo = {
+              fullName: blockName,
+              xPath: data.attributes[i].xPath,
+              dimensionId: data.attributes[i].dimensionId,
+              type: data.attributes[i].type,
+              possibleValues: data.attributes[i].type === "ENUM" ? data.attributes[i].possibleValues : "none",
+              categoryName: categoryName,
+              realName: escapeXml(data.attributes[i].realName)
+            };
+          triggerCompleteInfo[blockName] = myInfo;
+            //triggerCompleteInfo.push(myInfo);
+            //triggerList.push(data.attributes[i].realName);
+          }
+  
+        }
+        //triggersXml += ` 
+        //  <block type="${data.attributes[i].realName}"></block>
+        //`;
+      }
+  
+      triggersXml += `
+            </category>
+          `;
+    }
+
   /**
    * 
    * @param {*} data 
@@ -1059,8 +1228,6 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
       xml = ` `;
 
     }
-
-
     if (!Array.isArray(data)) {
       if (data.englishDisplayedName === undefined) {
         //top level category
@@ -1100,65 +1267,15 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
         `;
       }
       else if (data.attributes !== undefined) {
-        //terminal leaf     
-        const categoryName = escapeXml(data.englishDisplayedName);
-        const categoryRealName = escapeXml(data.realName);
-        triggersXml += `
-          <category colour="#065699" name="${categoryName}">
-        `;
-        for (let i = 0; i < data.attributes.length; i++) {
-          let blockName = categoryRealName + "-" + escapeXml(data.attributes[i].realName);
-          createTriggerDinamically(data.attributes[i], blockName);
-          //se non fa parte della lista, disegna normalmente tutti gli
-          //attributi come nodi foglia
-          if (multipleTriggers.indexOf(data.realName) === -1) {
-            triggersXml += ` 
-              <block category = "${categoryName}" type="${blockName}" type2="${escapeXml(data.attributes[i].realName)}"></block>
-            `;
-            triggerList.push(blockName);
-            const myInfo = {
-              fullName: blockName,
-              categoryName: categoryName,
-              realName: escapeXml(data.attributes[i].realName)
-            };
-            triggerCompleteInfo.push(myInfo);
-            //triggerList.push(data.attributes[i].realName);
-          }
-          //se fa parte della lista, disegna solo il primo attributo
-          else {
-            if (i === 0) {
-              triggersXml += ` 
-                <block category = "${categoryName}" type="${blockName}" type2="${escapeXml(data.attributes[i].realName)}"></block>
-              `;
-              triggerList.push(blockName);
-              const myInfo = {
-                fullName: blockName,
-                categoryName: categoryName,
-                realName: escapeXml(data.attributes[i].realName)
-              };
-              triggerCompleteInfo.push(myInfo);
-              //triggerList.push(data.attributes[i].realName);
-            }
-
-          }
-          //triggersXml += ` 
-          //  <block type="${data.attributes[i].realName}"></block>
-          //`;
-        }
-
-        triggersXml += `
-          </category>
-        `;
+        //terminal leaf    
+        drawAttribute(data);
       }
-      //xml += passedXml;  
-
     }
     else {
       data.forEach(function (e) { //chiama ricorsivamente su ogni elemento dell'array
         loadTriggersToolboxRecursive(e, xml);
       });
     }
-    //return xml;
   }
 
 
@@ -1235,6 +1352,11 @@ let booleanTriggers = ["rain", "snow", "motion", "gasSensor", "smokeSensor"];
   workspace.addChangeListener(Listeners.addedBlockToWorkspace);
   workspace.addChangeListener(Listeners.removedBlockFromWorkspace);
   workspace.addChangeListener(Listeners.lastTriggerActionListener);
+  //test!
+  //workspace.addChangeListener(Listeners.toolboxListenerLeftClick);
+  //workspace.addChangeListener(Listeners.toolboxListenerCreated);
+
+
   workspace.addChangeListener(Listeners.notBlockUpdate);
   workspace.addChangeListener(Listeners.triggerTypeListenerChild);
   workspace.addChangeListener(Listeners.blockDisconnectListener);
@@ -1451,7 +1573,7 @@ function createTriggerBlocksFromSuggested(bestSuggestion) {
  * Restituisce il primo elemento inserito nel blocco regola se è un trigger, 
  * altrimenti non resituisce nulla
  */
-function getFirstTrigger() {
+export function getFirstTrigger() {
   //query selector per prendere il primo blocco rule
   let rule_xml = Blockly.Xml.workspaceToDom(myWorkspace, false);
   let triggersContainer = rule_xml.getAttribute("TRIGGERS");
@@ -1459,11 +1581,14 @@ function getFirstTrigger() {
   const triggerInfo = getTriggerInfo();
   if (allStatements[0] && typeof allStatements[0].children !== "undefined") {
     let type = allStatements[0].children[0].getAttribute("type");
+    let singleEntry = triggerInfo[type];
+    /* now triggerInfo is an obj
     let singleEntry = triggerInfo.find((o, i) => {
       if (o.fullName === type) {
         return o;
       }
     });
+    */
     if (singleEntry) {
       return singleEntry.fullName;
     }
@@ -1497,21 +1622,27 @@ function getSortedBlocks(blocks, triggerInfo = getTriggerInfo(), actionInfo = ge
   }
   for (let i = 0; i < ruleBlockIndex; i++) {
     let type = blocks[i].type;
+    let triggerEntry = triggerInfo[type];
+    /* //now triggerInfo is an obj
     let triggerEntry = triggerInfo.find((o, i) => {
       if (o.fullName === type) {
         return o;
       }
     });
+    */
     if (triggerEntry) {
       pulledOutTriggers.push(triggerEntry.fullName);
       pulledOutTriggersWithId.push({ name: triggerEntry.fullName, id: blocks[i].id });
       continue;
     }
+    let actionEntry = actionInfo[type];
+    /* // now actionInfo is an obj
     let actionEntry = actionInfo.find((o, i) => {
       if (o.fullName === type) {
         return o;
       }
     });
+    */
     if (actionEntry) {
       pulledOutActions.push(actionEntry.fullName);
       pulledOutActionsWithId.push({ name: actionEntry.fullName, id: blocks[i].id });
@@ -1519,21 +1650,27 @@ function getSortedBlocks(blocks, triggerInfo = getTriggerInfo(), actionInfo = ge
   }
   for (let i = ruleBlockIndex; i < blocks.length; i++) {
     let type = blocks[i].type;
+    let triggerEntry = triggerInfo[type];
+    /* // now triggerInfo is a obj
     let triggerEntry = triggerInfo.find((o, i) => {
       if (o.fullName === type) {
         return o;
       }
     });
+    */
     if (triggerEntry) {
       triggers.push(triggerEntry.fullName);
       triggersWithId.push({ name: triggerEntry.fullName, id: blocks[i].id });
       continue;
     }
+    let actionEntry = actionInfo[type];
+    /* // now actionInfo is an obj
     let actionEntry = actionInfo.find((o, i) => {
       if (o.fullName === type) {
         return o;
       }
     });
+    */
     if (actionEntry) {
       actions.push(actionEntry.fullName);
       actionsWithId.push({ name: actionEntry.fullName, id: blocks[i].id });
@@ -1600,6 +1737,56 @@ export function resetRuleSequence() {
 export function resetLastBlock() {
   lastBlock = undefined;
 }
+
+/**
+ * Updates the block and the XML of a trigger, when the negation is added via 
+ * textbox 
+ * @param {*} block 
+ */
+ export function addNegationToBlock(block){
+  console.log("ADD NEGATION TO BLOCK")
+  let xml = blockToDom(block); //when updating a block "from the outside" (not using listeners..), you need to update
+  xml.setAttribute('not_input', true); //also the xml of the block
+  block.domToMutation(xml);
+  let inputField = block.getField("not_input");
+  inputField.setValue(true);
+  block.render();
+}
+
+/**
+ * 
+ * @param {*} block 
+ * @param {*} operator 
+ */
+export function addOperatorToBlock(block, operator){
+  let workspace = getWorkspace();
+  let blockToAppend = workspace.newBlock(operator);
+  blockToAppend.initSvg();
+  blockToAppend.render();
+  let blockConnection = block.nextConnection;
+  let otherConnection = blockToAppend.previousConnection;
+  blockConnection.connect(otherConnection);
+}
+
+/**
+ * Funcitions linked to the textarea buttons. Adds the clicked button to the last
+ * inserted / clicked block.  
+ * @param {*} type 
+ */
+export function addTextareaOperatorToBlock(linkType){
+    let lastBlock = getLastBlock();
+
+    if (linkType === "and") {
+        console.log("AND")
+        addOperatorToBlock(lastBlock, linkType)
+      }
+      else if (linkType === "or") {
+        addOperatorToBlock(lastBlock, linkType)
+      }
+      else if (linkType === "not") {
+        addNegationToBlock(lastBlock);
+      }
+}     
 
 /**
  * 
@@ -2735,7 +2922,7 @@ export function onSignIn(googleUser) {
  * regola è giusto, se ok controlla trigger, se ok controlla azioni. Usato
  * dal tasto checkRule e inoltre eseguito quando si prova a salvare una regola 
  */
-export function checkRuleStructure() {
+export function checkRuleStructure2() {
   let onlyOneRuleStatus;
   let triggerSequenceStatus;
   let actionSequenceStatus;
@@ -2760,6 +2947,21 @@ export function checkRuleStructure() {
     textError = onlyOneRuleStatus;
   }
   return textError;
+}
+
+export function checkRuleStructure() {
+  let checkStatus = "OK";
+  let onlyOneRuleStatus = checkOnlyOneRule();
+  checkStatus = onlyOneRuleStatus;
+  if (checkStatus === "OK") {
+    let triggerSequenceStatus = checkTriggerSequence();
+    checkStatus = triggerSequenceStatus;
+  }
+  if (checkStatus === "OK") {
+    let actionSequenceStatus = checkActionSequence();
+    checkStatus = actionSequenceStatus;
+  }
+  return checkStatus;
 }
 
 /**
@@ -3131,7 +3333,7 @@ function checkActionSequenceConsistancy(block) {
           //console.log("event or condition block: do nothing");
           //}
           else {
-            inconsistentTriggerMessage = "Trigger must be connected via a trigger operator (and, or, group)";
+            inconsistentTriggerMessage = "Trigger must be connected via a trigger operator (and, or)";
             inconsistentTriggerSequence = true;
           }
         }
@@ -3147,12 +3349,12 @@ function checkActionSequenceConsistancy(block) {
           checkTriggerSequenceConsistancy(nextBlock);
         }
         else {
-          inconsistentTriggerMessage = "Trigger operators (and, or) must connect together two triggers or a group operator";
+          inconsistentTriggerMessage = "Trigger operators (and, or) must connect together two triggers!";
           inconsistentTriggerSequence = true;
         }
       }
       else {
-        inconsistentTriggerMessage = "Trigger operators (and, or) must connect together two triggers or a group operator";
+        inconsistentTriggerMessage = "Trigger operators (and, or) must connect together two triggers!";
         inconsistentTriggerSequence = true;
       }
     }
@@ -3264,7 +3466,7 @@ function checkActionSequenceConsistancy(block) {
    * Controlla se il trigger passato è presente nel db dei trigger
    * @param {*} trigger 
    */
-  export function checkInTriggerInfo(trigger) {
+  export function checkInTriggerInfoOld(trigger) {
     const triggerInfo = getTriggerInfo();
     let found = false;
     triggerInfo.forEach(function (e) {
@@ -3273,6 +3475,14 @@ function checkActionSequenceConsistancy(block) {
       }
     });
     return found;
+  }
+
+  export function checkInTriggerInfo(trigger) {
+    const triggerInfo = getTriggerInfo();
+    if (triggerInfo[trigger.type]) {
+      return true;
+    };
+    return false;
   }
 
   function getTriggerOps() {
@@ -3290,6 +3500,11 @@ function checkActionSequenceConsistancy(block) {
    */
   export function checkInTriggerInfoWithName(trigger) {
     const triggerInfo = getTriggerInfo();
+    if (triggerInfo[trigger]) {
+      return true;
+    };
+    return false;
+    /*
     let found = false;
     triggerInfo.forEach(function (e) {
       if (e.fullName === trigger) {
@@ -3297,6 +3512,7 @@ function checkActionSequenceConsistancy(block) {
       }
     });
     return found;
+    */
   }
 
   /**
@@ -3333,7 +3549,13 @@ function checkActionSequenceConsistancy(block) {
    * Controlla se l'azione passata è presente nel db delle azioni
    * @param {*} action
    */
-  function checkInActionInfo(action) {
+  export function checkInActionInfo(action) {
+    const actionInfo = getActionInfo();
+    if (actionInfo[action.type]) {
+      return true;
+    };
+    return false;
+    /*
     const actionInfo = getActionInfo();
     let found = false;
     actionInfo.forEach(function (e) {
@@ -3342,6 +3564,7 @@ function checkActionSequenceConsistancy(block) {
       }
     });
     return found;
+    */
   }
 
   /**
@@ -3350,6 +3573,11 @@ function checkActionSequenceConsistancy(block) {
    */
   export function checkInActionInfoOnlyName(action) {
     const actionInfo = getActionInfo();
+    if (actionInfo[action.type]) {
+      return true;
+    };
+    /*
+    const actionInfo = getActionInfo();
     let found = false;
     actionInfo.forEach(function (e) {
       if (e.fullName === action) {
@@ -3357,6 +3585,7 @@ function checkActionSequenceConsistancy(block) {
       }
     });
     return found;
+    */
   }
 
   /**
