@@ -726,7 +726,7 @@ function createTriggerArr(_rule) {
       trigger.operator = getActualOperator(_rule.blocks[block]);
       trigger.parent = _rule.blocks[block].getFieldValue("parent_name");
       trigger.value = getTriggerValue(_rule.blocks[block]);
-      trigger.nextElement = getNextBlockTrigger(_rule.blocks[block]);
+      //trigger.nextElement = getNextBlockTrigger(_rule.blocks[block]);
       //gruppi: da creare quando è definito l'array di trigger
       trigger.startGroup = "";
       trigger.closeGroup = "";
@@ -767,7 +767,7 @@ function createActionArr(_rule) {
       action.action.possibleValues = _rule.blocks[block].possibleValues;
       action.parent = _rule.blocks[block].getFieldValue("parent_name");
       action.action.xPath = _rule.blocks[block].getFieldValue("xPath") ? _rule.blocks[block].getFieldValue("xPath") : "none";
-      action.nextElement = getNextBlockAction(_rule.blocks[block]);
+      //action.nextElement = getNextBlockAction(_rule.blocks[block]);
       // di default prende come operator e value i valori della select e
       // dell'input, eventualmente dopo vengono aggiornati.
       //action.operator = _rule.blocks[block].getFieldValue("SELECT_FIELD_VALUE");
@@ -983,7 +983,7 @@ function prepareTmpTrigger(_rule, j) {
   _tmpTrigger.dimension = _rule.triggers[j].dimension;
   _tmpTrigger.dimensionId = _rule.triggers[j].dimensionId;
   _tmpTrigger.nextOperator = _rule.triggers[j].nextOperator;
-  _tmpTrigger.nextElement = _rule.triggers[j].nextElement;
+  //_tmpTrigger.nextElement = _rule.triggers[j].nextElement;
   _tmpTrigger.operator = _rule.triggers[j].operator;
   _tmpTrigger.parent = _rule.triggers[j].parent;
   //_tmpTrigger.type = _rule.triggers[j].type;
@@ -1355,7 +1355,7 @@ function makeRuleObj(blockDb, isUpdate, id) {
       operator: _rule.actions[k].operator,
       //timing: _rule.actions[k].timing,
       parent: _rule.actions[k].parent,
-      nextElement: _rule.actions[k].nextElement,
+      //nextElement: _rule.actions[k].nextElement,
       type: _rule.actions[k].type,
       value: _rule.actions[k].value,
       values: _rule.actions[k].values
